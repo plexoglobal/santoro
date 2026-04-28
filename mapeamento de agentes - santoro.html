@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Workflows Inteligentes • Solange</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root {
+      --bg: #f3ede7;
+      --surface: #ffffff;
+      --surface-soft: #f8f3ee;
+      --border: #e6d8ca;
+      --text: #6f3732;
+      --muted: #8b6d62;
+      --primary: #b2734f;
+      --primary-soft: rgba(178, 115, 79, 0.14);
+      --green: #8c5a3e;
+      --green-soft: rgba(111, 55, 50, 0.12);
+      --amber: #b2734f;
+      --amber-soft: rgba(178, 115, 79, 0.10);
+      --shadow: 0 16px 40px rgba(111, 55, 50, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --container: 1180px;
+      --tab-font: 'Manrope', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(178, 115, 79, 0.08), transparent 28%),
+        linear-gradient(180deg, #f3ede7 0%, #efe7df 60%, #eadfd5 100%);
+    }
+
+    .shell {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(250,245,240,.92));
+      border: 1px solid rgba(255,255,255,.9);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      max-width: 820px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 800px;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .summary-card strong {
+      display: block;
+      font-size: 24px;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .summary-card span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 6px 2px 12px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      flex: 0 0 220px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.88);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: .18s ease;
+      color: var(--text);
+      box-shadow: 0 8px 20px rgba(16,24,40,.04);
+      font-family: var(--tab-font);
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(178,115,79,.24);
+      box-shadow: 0 12px 28px rgba(178,115,79,.08);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: linear-gradient(180deg, rgba(178,115,79,.12), rgba(255,255,255,.96));
+      border-color: rgba(53,88,255,.22);
+      box-shadow: 0 12px 28px rgba(178,115,79,.12);
+    }
+
+    .tab-kicker {
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-family: var(--tab-font);
+    }
+
+    .tab-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+      font-family: var(--tab-font);
+    }
+
+    .tab-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+      font-family: var(--tab-font);
+      font-weight: 600;
+    }
+
+    .panel {
+      display: none;
+      margin-top: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(250,245,240,.94));
+      border: 1px solid rgba(255,255,255,.9);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+    }
+
+    .panel.active { display: block; }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 36px);
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+    }
+
+    .panel-sub {
+      max-width: 820px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, .95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .card h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: linear-gradient(180deg, #fffdfb, #f7efe8);
+    }
+
+    .step-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .step-copy {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .connector {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #b09182;
+      font-size: 20px;
+      line-height: 1;
+      min-height: 18px;
+    }
+
+    .decision {
+      background: linear-gradient(180deg, rgba(197,123,17,.08), #ffffff);
+      border-color: rgba(197,123,17,.18);
+    }
+
+    .decision .step-label { color: var(--amber); }
+
+    .branches {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .branch {
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: #fff;
+      min-width: 0;
+    }
+
+    .branch.good {
+      background: linear-gradient(180deg, rgba(15,159,111,.08), #ffffff);
+      border-color: rgba(15,159,111,.16);
+    }
+
+    .branch.neutral {
+      background: linear-gradient(180deg, rgba(178,115,79,.06), #ffffff);
+      border-color: rgba(53,88,255,.16);
+    }
+
+    .branch-tag {
+      display: inline-flex;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .branch.good .branch-tag {
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .branch.neutral .branch-tag {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 14px;
+      line-height: 1.55;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      margin-top: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6f3732, #b2734f);
+      flex: 0 0 auto;
+      box-shadow: 0 0 0 5px rgba(178,115,79,.10);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      border: 1px solid rgba(53,88,255,.14);
+      background: linear-gradient(180deg, rgba(178,115,79,.08), #ffffff);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .note {
+      border: 1px dashed rgba(53,88,255,.22);
+      border-radius: 16px;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(178,115,79,.06), #ffffff);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 122px minmax(0, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .time-label {
+      background: linear-gradient(180deg, rgba(178,115,79,.12), rgba(178,115,79,.06));
+      border: 1px solid rgba(178,115,79,.12);
+      border-radius: 14px;
+      color: var(--primary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px 10px;
+    }
+
+    .time-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .time-card strong {
+      display: block;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .time-card span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .dashboard-shell {
+      display: grid;
+      grid-template-columns: 1.35fr .95fr;
+      gap: 12px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(180deg, #fffdfb, #f7efe8);
+      min-width: 0;
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-value {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 10px;
+    }
+
+    .spark {
+      display: flex;
+      align-items: end;
+      gap: 8px;
+      height: 58px;
+    }
+
+    .spark span {
+      flex: 1;
+      border-radius: 999px 999px 8px 8px;
+      min-height: 20px;
+      background: linear-gradient(180deg, rgba(53,88,255,.78), rgba(53,88,255,.18));
+    }
+
+    .funnel-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(180deg, #fffdfb, #f7efe8);
+      min-width: 0;
+    }
+
+    .donut-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0 18px;
+    }
+
+    .donut {
+      width: 172px;
+      height: 172px;
+      border-radius: 50%;
+      background: conic-gradient(#b2734f 0 42%, #c68b67 42% 68%, #dbc7b5 68% 84%, #efe3d7 84% 100%);
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .donut::before {
+      content: "";
+      position: absolute;
+      inset: 24px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .donut-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .donut-label small {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .legend {
+      display: grid;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .legend-left {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+
+
+
+    .section-card {
+      margin-top: 8px;
+      background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(250,245,240,.94));
+      border: 1px solid rgba(255,255,255,.9);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+    }
+
+    .section-card .section-id {
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+
+    .section-id {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(178,115,79,.10);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .agent-section {
+      margin-top: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(250,245,240,.94));
+      border: 1px solid rgba(255,255,255,.92);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+    }
+
+    .agent-head {
+      margin-bottom: 18px;
+    }
+
+    .agent-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .agent-head p {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .placeholder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .placeholder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      min-height: 148px;
+    }
+
+    .placeholder-kicker {
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .placeholder-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+
+    .placeholder-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1024px) {
+      .summary,
+      .panel-grid,
+      .dashboard-shell,
+      .mini-grid,
+      .branches,
+      .metrics,
+      .placeholder-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .shell { padding: 16px 14px 34px; }
+      .hero, .panel, .card { padding: 18px; }
+      .summary-card { padding: 16px; }
+      .tab-btn { flex-basis: 200px; }
+      .time-row { grid-template-columns: 1fr; }
+    }
+  
+
+    html { scroll-behavior: smooth; }
+    body {
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .page-deco {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(178,115,79,.12), transparent 20%),
+        radial-gradient(circle at 88% 14%, rgba(111,55,50,.08), transparent 18%),
+        linear-gradient(120deg, transparent 0 22%, rgba(178,115,79,.035) 22% 22.4%, transparent 22.4% 100%),
+        linear-gradient(90deg, transparent 0 74%, rgba(111,55,50,.03) 74% 74.2%, transparent 74.2% 100%);
+      z-index: 0;
+    }
+
+    .shell { position: relative; z-index: 1; }
+
+    .skip-link {
+      position: absolute;
+      left: 18px;
+      top: -44px;
+      z-index: 50;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #6f3732;
+      color: #fffdfb;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      transition: top .2s ease;
+    }
+
+    .skip-link:focus { top: 14px; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .hero::before {
+      width: 420px;
+      height: 420px;
+      right: -180px;
+      top: -180px;
+      border: 1px solid rgba(178,115,79,.18);
+      box-shadow: 0 0 0 24px rgba(178,115,79,.05), 0 0 0 60px rgba(178,115,79,.025);
+    }
+
+    .hero::after {
+      width: 220px;
+      height: 220px;
+      left: auto;
+      right: 90px;
+      bottom: -120px;
+      background: radial-gradient(circle, rgba(178,115,79,.18), transparent 70%);
+      filter: blur(6px);
+    }
+
+    .jump-nav {
+      position: sticky;
+      top: 12px;
+      z-index: 18;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 0 18px;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255,253,251,.78);
+      border: 1px solid rgba(178,115,79,.14);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 32px rgba(111,55,50,.07);
+    }
+
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(178,115,79,.08);
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+    }
+
+    .jump-link:hover,
+    .jump-link.is-active {
+      background: rgba(178,115,79,.12);
+      border-color: rgba(178,115,79,.18);
+      box-shadow: 0 10px 22px rgba(178,115,79,.12);
+      transform: translateY(-1px);
+    }
+
+    .tabs {
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(178,115,79,.35) transparent;
+      padding-bottom: 14px;
+    }
+
+    .tabs::-webkit-scrollbar { height: 8px; }
+    .tabs::-webkit-scrollbar-thumb {
+      background: rgba(178,115,79,.28);
+      border-radius: 999px;
+    }
+
+    .tab-btn {
+      position: relative;
+      overflow: hidden;
+      scroll-snap-align: start;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background .22s ease;
+    }
+
+    .tab-btn::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 10px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6f3732, #b2734f);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform .22s ease;
+      opacity: .9;
+    }
+
+    .tab-btn[aria-selected="true"]::after { transform: scaleX(1); }
+
+    .tab-btn[aria-selected="true"] {
+      box-shadow: 0 14px 30px rgba(178,115,79,.16);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .tab-btn:focus-visible,
+    .jump-link:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid rgba(178,115,79,.28);
+      outline-offset: 3px;
+    }
+
+    .section-card {
+      position: relative;
+      overflow: hidden;
+      scroll-margin-top: 86px;
+    }
+
+    .section-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(111,55,50,.8), rgba(178,115,79,.55), rgba(226,212,201,.4));
+    }
+
+    #section-01 .section-id { background: rgba(178,115,79,.12); }
+    #section-02 .section-id { background: rgba(111,55,50,.10); color: #6f3732; }
+    #section-03 .section-id { background: rgba(139,109,98,.12); color: #6f3732; }
+
+    .card,
+    .kpi-card,
+    .funnel-card,
+    .step,
+    .branch,
+    .time-card,
+    .summary-card,
+    .placeholder-card {
+      transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease, background .24s ease;
+    }
+
+    .card:hover,
+    .kpi-card:hover,
+    .funnel-card:hover,
+    .step:hover,
+    .branch:hover,
+    .time-card:hover,
+    .placeholder-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 34px rgba(111,55,50,.08);
+      border-color: rgba(178,115,79,.18);
+    }
+
+    .panel {
+      animation: panelFade .32s ease;
+      transform-origin: top center;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(8px) scale(.995); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .kpi-value {
+      letter-spacing: -0.05em;
+    }
+
+    .note {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
+    }
+
+    @media (max-width: 760px) {
+      .jump-nav {
+        top: 8px;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .jump-link {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+
+    
+    @media (max-width: 760px) {
+      .hero h1 { font-size: clamp(26px, 8vw, 38px); }
+      .section-card { padding: 16px; }
+      .tabs { gap: 8px; padding-bottom: 10px; }
+      .tab-btn { flex-basis: 172px; padding: 14px; }
+      .tab-title { font-size: 14px; }
+      .tab-desc { font-size: 12px; }
+      .panel { padding: 16px; }
+      .panel h2 { font-size: clamp(20px, 6vw, 28px); }
+      .card, .kpi-card, .funnel-card, .time-card, .step, .branch { padding: 14px; }
+      .kpi-value { font-size: 24px; }
+      .donut { width: 138px; height: 138px; }
+      .donut::before { inset: 20px; }
+      .jump-nav { position: static; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+</style>
+</head>
+<body><a class="skip-link" href="#main-content">Pular para conteúdo</a><div aria-hidden="true" class="page-deco"></div>
+<div class="shell" id="main-content">
+<section class="hero">
+<h1>mapeamento de agentes de IA e funções correspondentes</h1>
+<p>Versão premium com navegação por seções, microinterações e acabamento visual mais sofisticado para apresentação executiva.</p>
+</section>
+<nav aria-label="Navegação por seções" class="jump-nav">
+<a class="jump-link is-active" href="#section-01">Agente de Atendimento</a>
+<a class="jump-link" href="#section-02">Assistente da Sol</a>
+<a class="jump-link" href="#section-03">Agente dos Arquitetos</a>
+  <a class="jump-link" href="#section-04">Assistente da Fer</a>
+</nav>
+
+<section class="section-card" data-agent="atendimento" id="section-01">
+<div class="section-id">Seção 01 · Agente de Atendimento</div>
+<div aria-label="Funções do agente" class="tabs" role="tablist">
+<button aria-controls="panel-s1" aria-selected="true" class="tab-btn" data-panel="panel-s1" id="tab-s1" role="tab" tabindex="0">
+<div class="tab-kicker">OPP-S1</div>
+<div class="tab-title">Filtro de fornecedores</div>
+<div class="tab-desc">Triagem inteligente para separar fornecedor de cliente.</div>
+</button>
+<button aria-controls="panel-s2" aria-selected="false" class="tab-btn" data-panel="panel-s2" id="tab-s2" role="tab" tabindex="-1">
+<div class="tab-kicker">OPP-S2</div>
+<div class="tab-title">IA para CRM</div>
+<div class="tab-desc">Extração automática de dados do WhatsApp para preencher o CRM.</div>
+</button>
+<button aria-controls="panel-s3" aria-selected="false" class="tab-btn" data-panel="panel-s3" id="tab-s3" role="tab" tabindex="-1">
+<div class="tab-kicker">OPP-S3</div>
+<div class="tab-title">Follow-up inteligente</div>
+<div class="tab-desc">Lembretes automáticos baseados em timing e histórico.</div>
+</button>
+</div>
+<section aria-labelledby="tab-s2" class="panel" hidden="" id="panel-s2" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>🤖 OPP-S2 · IA para análise e preenchimento automático do CRM</h2>
+<div class="panel-sub">A IA interpreta a conversa do WhatsApp, extrai dados essenciais e transforma linguagem livre em cadastro estruturado no CRM.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Fluxo visual</h3>
+<div class="stack">
+<div class="step">
+<div class="step-label">Entrada</div>
+<div class="step-title">Conversa chega pelo WhatsApp</div>
+<div class="step-copy">Mensagens e contexto do lead entram no fluxo de análise automática.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Camada de IA</div>
+<div class="step-title">NLP identifica os dados-chave</div>
+<div class="step-copy">O sistema reconhece entidades e sinais comerciais relevantes para qualificação.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Estruturação</div>
+<div class="step-title">CRM é preenchido automaticamente</div>
+<div class="step-copy">Os dados viram campos organizados, pesquisáveis e prontos para operação.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Resultado</div>
+<div class="step-title">Cadastro atualizado sem digitação manual</div>
+<div class="step-copy">Mais velocidade operacional e menos dependência de preenchimento humano.</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Campos extraídos</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Nome do cliente e telefone.</span></li>
+<li><span class="dot"></span><span>Localização ou condomínio mencionado.</span></li>
+<li><span class="dot"></span><span>Tipo de projeto: inicial, reforma, comercial ou residencial.</span></li>
+<li><span class="dot"></span><span>Metragem citada e necessidade de topografia.</span></li>
+<li><span class="dot"></span><span>Orçamento e timing percebido na conversa.</span></li>
+</ul>
+<div style="height:16px"></div>
+<h3>Impacto esperado</h3>
+<div class="metrics">
+<div class="metric"><strong>30–45 min</strong><span>economizados por dia no cadastro manual.</span></div>
+<div class="metric"><strong>Menos erro</strong><span>na passagem de informação do chat para o CRM.</span></div>
+</div>
+</div>
+</div>
+</section>
+<section aria-labelledby="tab-s1" class="panel active" id="panel-s1" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>📱 OPP-S1 · Filtro automático de fornecedores</h2>
+<div class="panel-sub">Uma camada de classificação inicial identifica se o contato é cliente ou fornecedor e decide o caminho certo sem sobrecarregar a Solange.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Fluxo de decisão</h3>
+<div class="stack">
+<div class="step">
+<div class="step-label">Entrada</div>
+<div class="step-title">Novo contato inicia conversa</div>
+<div class="step-copy">O sistema lê as primeiras mensagens e captura o contexto inicial.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Análise</div>
+<div class="step-title">IA interpreta a intenção</div>
+<div class="step-copy">Palavras-chave, padrão de abordagem e contexto ajudam na classificação.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step decision">
+<div class="step-label">Decisão</div>
+<div class="step-title">Cliente ou fornecedor?</div>
+<div class="step-copy">A partir daqui o atendimento segue por dois caminhos separados e claros.</div>
+</div>
+<div class="branches">
+<div class="branch good">
+<div class="branch-tag">Fornecedor detectado</div>
+<ul class="list">
+<li><span class="dot"></span><span>Envia mensagem automática com o canal correto.</span></li>
+<li><span class="dot"></span><span>Marca a conversa como “Fornecedor”.</span></li>
+<li><span class="dot"></span><span>Retira a Solange do fluxo.</span></li>
+<li><span class="dot"></span><span>Encaminha ao setor responsável.</span></li>
+</ul>
+</div>
+<div class="branch neutral">
+<div class="branch-tag">Cliente identificado</div>
+<ul class="list">
+<li><span class="dot"></span><span>Segue no fluxo comercial normal.</span></li>
+<li><span class="dot"></span><span>Continua para qualificação, CRM e atendimento.</span></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Mensagem automática sugerida</h3>
+<div class="note">“Olá! Para parcerias comerciais, entre em contato com [email/setor]. Assim conseguimos direcionar seu atendimento com mais agilidade.”</div>
+<div style="height:16px"></div>
+<h3>Benefícios</h3>
+<div class="pill-row">
+<div class="pill">Menos interrupções</div>
+<div class="pill">15–20 min/dia poupados</div>
+<div class="pill">Foco nos leads reais</div>
+<div class="pill">Triagem imediata</div>
+</div>
+</div>
+</div>
+</section>
+<section aria-labelledby="tab-s3" class="panel" hidden="" id="panel-s3" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>🔔 OPP-S3 · Sistema de follow-up inteligente</h2>
+<div class="panel-sub">As regras automáticas acompanham o histórico do lead e disparam lembretes, sugestões e mudanças de status nos momentos mais importantes.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Regras propostas</h3>
+<div class="timeline">
+<div class="time-row">
+<div class="time-label">7 dias</div>
+<div class="time-card"><strong>Lead sem resposta</strong><span>Lembrete para retomar o contato antes de a oportunidade esfriar.</span></div>
+</div>
+<div class="time-row">
+<div class="time-label">15 dias</div>
+<div class="time-card"><strong>Lead analisando</strong><span>Sugestão de follow-up consultivo para avançar a decisão.</span></div>
+</div>
+<div class="time-row">
+<div class="time-label">48h / 24h</div>
+<div class="time-card"><strong>Reunião agendada</strong><span>Lembretes automáticos de preparação e presença.</span></div>
+</div>
+<div class="time-row">
+<div class="time-label">15 dias</div>
+<div class="time-card"><strong>Proposta enviada</strong><span>Novo toque no timing ideal para capturar dúvidas ou decisão.</span></div>
+</div>
+<div class="time-row">
+<div class="time-label">30 dias</div>
+<div class="time-card"><strong>Sem interação</strong><span>Lead passa para “frio”, melhorando a priorização do funil.</span></div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Lógica operacional</h3>
+<div class="stack">
+<div class="step">
+<div class="step-label">Trigger</div>
+<div class="step-title">Evento ou inatividade do lead</div>
+<div class="step-copy">O CRM monitora datas, status e marcos da jornada comercial.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Regra</div>
+<div class="step-title">Condição temporal é atingida</div>
+<div class="step-copy">Exemplos: 7 dias sem resposta, 24h antes da reunião, 15 dias após proposta.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Ação</div>
+<div class="step-title">Lembrete, sugestão ou mudança de status</div>
+<div class="step-copy">A automação organiza a carteira e ajuda a manter consistência na abordagem.</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section class="section-card agent-section" data-agent="assistente" id="section-02">
+<div class="section-id">Seção 02 · Agente Assistente da Sol</div>
+<div class="agent-head">
+<h2>Agente Assistente da Sol</h2>
+<p>Camada operacional para organizar pipeline, responder consultas rápidas e ativar o pós-venda.</p>
+</div>
+<div aria-label="Funções do agente assistente da Sol" class="tabs" role="tablist">
+<button aria-controls="panel-sol-s1" aria-selected="true" class="tab-btn" data-panel="panel-sol-s1" id="tab-sol-s1" role="tab" tabindex="0">
+<div class="tab-kicker">OPP-S1</div>
+<div class="tab-title">Gestão de Pipeline</div>
+<div class="tab-desc">Atualiza kanban, CRM e responde consultas sobre leads.</div>
+</button>
+<button aria-controls="panel-sol-s2" aria-selected="false" class="tab-btn" data-panel="panel-sol-s2" id="tab-sol-s2" role="tab" tabindex="-1">
+<div class="tab-kicker">OPP-S2</div>
+<div class="tab-title">Conclusão de projetos</div>
+<div class="tab-desc">Dispara notificação para início do pós-venda.</div>
+</button>
+<button aria-controls="panel-sol-s3" aria-selected="false" class="tab-btn" data-panel="panel-sol-s3" id="tab-sol-s3" role="tab" tabindex="-1">
+<div class="tab-kicker">OPP-S3</div>
+<div class="tab-title">Dashboard comercial</div>
+<div class="tab-desc">Painel visual com funil, conversão, origem e próximas ações.</div>
+</button>
+</div>
+<section aria-labelledby="tab-sol-s1" class="panel active" id="panel-sol-s1" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>OPP-S1 · Gestão de Pipeline Comercial</h2>
+<div class="panel-sub">Solange envia atualizações pelo WhatsApp e o agente registra, move etapas do funil e organiza consultas operacionais.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Fluxo</h3>
+<div class="stack">
+<div class="step">
+<div class="step-label">Entrada</div>
+<div class="step-title">Solange envia atualização</div>
+<div class="step-copy">Ex.: proposta enviada, renegociação, reunião agendada.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Processamento</div>
+<div class="step-title">Agente registra e move o lead</div>
+<div class="step-copy">CRM e kanban refletem o novo estágio do pipeline.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Consulta</div>
+<div class="step-title">Sol pode pedir filtros rápidos</div>
+<div class="step-copy">Leads sem resposta, propostas em aberto e outras listas operacionais.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Resultado</div>
+<div class="step-title">Pipeline 100% mapeado</div>
+<div class="step-copy">Base para conversão, ciclo de vendas, volume e canais de aquisição.</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Benefícios</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Informações estratégicas para decisões de marketing.</span></li>
+<li><span class="dot"></span><span>Mais previsibilidade de faturamento.</span></li>
+<li><span class="dot"></span><span>Clareza sobre vazamentos e objeções do funil.</span></li>
+</ul>
+<div style="height:16px"></div>
+<h3>Consultas do dia a dia</h3>
+<div class="pill-row">
+<div class="pill">Leads sem resposta</div>
+<div class="pill">Propostas em aberto</div>
+<div class="pill">Reuniões agendadas</div>
+<div class="pill">Etapa do funil</div>
+</div>
+</div>
+</div>
+</section>
+<section aria-labelledby="tab-sol-s2" class="panel" hidden="" id="panel-sol-s2" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>OPP-S2 · Notificação de Conclusão de Projetos</h2>
+<div class="panel-sub">Quando o projeto é concluído, o sistema alerta Solange para ativar o processo de satisfação e manter o relacionamento.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Fluxo</h3>
+<div class="stack">
+<div class="step">
+<div class="step-label">Gatilho</div>
+<div class="step-title">Projeto marcado como concluído</div>
+<div class="step-copy">O arquiteto atualiza o status no sistema.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Notificação</div>
+<div class="step-title">Solange recebe alerta automático</div>
+<div class="step-copy">O projeto aparece como finalizado no dashboard.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Ação</div>
+<div class="step-title">Início do processo de satisfação</div>
+<div class="step-copy">A equipe ativa o pós-venda no timing certo.</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Benefícios</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Viabiliza um pós-venda estruturado.</span></li>
+<li><span class="dot"></span><span>Abre oportunidade para novos projetos.</span></li>
+<li><span class="dot"></span><span>Mantém o relacionamento ativo.</span></li>
+</ul>
+</div>
+</div>
+</section>
+<section aria-labelledby="tab-sol-s3" class="panel" hidden="" id="panel-sol-s3" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>📊 OPP-S3 · Dashboard Comercial</h2>
+<div class="panel-sub">A visualização substitui a planilha manual por indicadores vivos, blocos de monitoramento e leitura rápida do pipeline comercial.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Mockup do dashboard</h3>
+<div class="dashboard-shell">
+<div class="mini-grid">
+<div class="kpi-card">
+<div class="kpi-top"><span>Leads ativos</span><span>Origem</span></div>
+<div class="kpi-value">128</div>
+<div class="spark">
+<span style="height:36%"></span><span style="height:54%"></span><span style="height:68%"></span><span style="height:84%"></span><span style="height:72%"></span><span style="height:90%"></span>
+</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-top"><span>Conversão</span><span>Mensal</span></div>
+<div class="kpi-value">26%</div>
+<div class="spark">
+<span style="height:26%"></span><span style="height:44%"></span><span style="height:40%"></span><span style="height:62%"></span><span style="height:58%"></span><span style="height:76%"></span>
+</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-top"><span>Tempo médio</span><span>por etapa</span></div>
+<div class="kpi-value">5,4 d</div>
+<div class="spark">
+<span style="height:74%"></span><span style="height:52%"></span><span style="height:48%"></span><span style="height:42%"></span><span style="height:32%"></span><span style="height:28%"></span>
+</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-top"><span>Leads quentes</span><span>48h</span></div>
+<div class="kpi-value">19</div>
+<div class="spark">
+<span style="height:24%"></span><span style="height:40%"></span><span style="height:54%"></span><span style="height:72%"></span><span style="height:78%"></span><span style="height:88%"></span>
+</div>
+</div>
+</div>
+<div class="funnel-card">
+<div class="kpi-top"><span>Funil por status</span><span>Distribuição</span></div>
+<div class="donut-wrap">
+<div class="donut">
+<div class="donut-label">100%<small>pipeline</small></div>
+</div>
+</div>
+<div class="legend">
+<div class="legend-item"><div class="legend-left"><span class="swatch" style="background:#b2734f"></span><span>Novos leads</span></div><span>42%</span></div>
+<div class="legend-item"><div class="legend-left"><span class="swatch" style="background:#c79270"></span><span>Qualificados</span></div><span>26%</span></div>
+<div class="legend-item"><div class="legend-left"><span class="swatch" style="background:#dbccbd"></span><span>Proposta</span></div><span>16%</span></div>
+<div class="legend-item"><div class="legend-left"><span class="swatch" style="background:#efe4da"></span><span>Fechados / outros</span></div><span>16%</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Visualizações principais</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Funil de vendas por status.</span></li>
+<li><span class="dot"></span><span>Leads ativos por origem.</span></li>
+<li><span class="dot"></span><span>Taxa de conversão semanal e mensal.</span></li>
+<li><span class="dot"></span><span>Tempo médio por etapa.</span></li>
+<li><span class="dot"></span><span>Próximas ações necessárias e leads quentes nas últimas 48h.</span></li>
+</ul>
+<div style="height:16px"></div>
+<h3>Ganhos estratégicos</h3>
+<div class="pill-row">
+<div class="pill">Visibilidade instantânea</div>
+<div class="pill">Sem planilha manual</div>
+<div class="pill">Insights para gestão</div>
+<div class="pill">Priorização diária</div>
+</div>
+<div style="height:14px"></div>
+<div class="muted">Estrutura pensada para leitura rápida em reunião, acompanhamento operacional e revisão do pipeline pela gestão.</div>
+</div>
+</div>
+</section>
+</section>
+<section class="section-card agent-section" data-agent="arquitetos" id="section-03">
+<div class="section-id">Seção 03 · Agente dos Arquitetos</div>
+<div class="agent-head">
+<h2>Agente dos Arquitetos</h2>
+<p>Funções para atualizar projetos, comunicar clientes, centralizar visão gerencial e manter o histórico completo de cada entrega.</p>
+</div>
+<div aria-label="Funções do agente dos arquitetos" class="tabs" role="tablist">
+<button aria-controls="panel-arq-i1" aria-selected="true" class="tab-btn" data-panel="panel-arq-i1" id="tab-arq-i1" role="tab" tabindex="0">
+<div class="tab-kicker">OPP-I1</div>
+<div class="tab-title">Atualização rápida</div>
+<div class="tab-desc">Arquiteto atualiza etapas pelo WhatsApp.</div>
+</button>
+<button aria-controls="panel-arq-i2" aria-selected="false" class="tab-btn" data-panel="panel-arq-i2" id="tab-arq-i2" role="tab" tabindex="-1">
+<div class="tab-kicker">OPP-I2</div>
+<div class="tab-title">Comunicação automática</div>
+<div class="tab-desc">Cliente recebe avisos nas etapas-chave.</div>
+</button>
+<button aria-controls="panel-arq-i3" aria-selected="false" class="tab-btn" data-panel="panel-arq-i3" id="tab-arq-i3" role="tab" tabindex="-1">
+<div class="tab-kicker">OPP-I3</div>
+<div class="tab-title">Dashboard unificado</div>
+<div class="tab-desc">Visão gerencial de projetos, equipe e alertas.</div>
+</button>
+<button aria-controls="panel-arq-i4" aria-selected="false" class="tab-btn" data-panel="panel-arq-i4" id="tab-arq-i4" role="tab" tabindex="-1">
+<div class="tab-kicker">OPP-I4</div>
+<div class="tab-title">Histórico do projeto</div>
+<div class="tab-desc">Timeline completa do que aconteceu.</div>
+</button>
+</div>
+<section aria-labelledby="tab-arq-i1" class="panel active" id="panel-arq-i1" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>🔗 OPP-I1 · Agente de IA para Atualização Rápida de Arquitetos</h2>
+<div class="panel-sub">O arquiteto manda uma mensagem no WhatsApp e o agente transforma isso em atualização estruturada do projeto.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Fluxo</h3>
+<div class="stack">
+<div class="step">
+<div class="step-label">Entrada</div>
+<div class="step-title">Arquiteto envia mensagem ao bot</div>
+<div class="step-copy">Ex.: “Cliente João Silva, acabei de entregar primeira apresentação”.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Leitura</div>
+<div class="step-title">IA extrai cliente, etapa e status</div>
+<div class="step-copy">Identifica nome, avanço do projeto e conclusão da atividade.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Resposta</div>
+<div class="step-title">Bot confirma o registro</div>
+<div class="step-copy">Retorna ao arquiteto que a atualização foi lançada com sucesso.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Sistema</div>
+<div class="step-title">Kanban e histórico são atualizados</div>
+<div class="step-copy">Também pode acionar cobrança ou notificação ao cliente.</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Exemplos</h3>
+<ul class="list">
+<li><span class="dot"></span><span>“Projeto Maria Souza, dei entrada na prefeitura hoje”.</span></li>
+<li><span class="dot"></span><span>“Cliente Carlos, aprovado pela prefeitura, protocolo 12345”.</span></li>
+<li><span class="dot"></span><span>“Ana Lima, entrega de caderno executivo dia 25/10”.</span></li>
+</ul>
+<div style="height:16px"></div>
+<h3>Benefícios</h3>
+<div class="pill-row">
+<div class="pill">Sem entrar em sistema</div>
+<div class="pill">Atualização em 10 segundos</div>
+<div class="pill">Menos esquecimentos</div>
+<div class="pill">Info chega a quem precisa</div>
+</div>
+</div>
+</div>
+</section>
+<section aria-labelledby="tab-arq-i2" class="panel" hidden="" id="panel-arq-i2" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>📢 OPP-I2 · Comunicação Automática com Cliente em Etapas-Chave</h2>
+<div class="panel-sub">O cliente recebe mensagens automáticas quando o projeto avança, reduzindo ansiedade e cobrança manual sobre a equipe.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Gatilhos</h3>
+<div class="timeline">
+<div class="time-row"><div class="time-label">Etapa 01</div><div class="time-card"><strong>Primeira apresentação</strong><span>Cliente é avisado que o projeto está pronto para apresentação e agendamento.</span></div></div>
+<div class="time-row"><div class="time-label">Etapa 02</div><div class="time-card"><strong>Entrada na prefeitura</strong><span>Mensagem informa protocolo e prazo estimado de análise.</span></div></div>
+<div class="time-row"><div class="time-label">Etapa 03</div><div class="time-card"><strong>Aprovação da prefeitura</strong><span>Cliente recebe aviso de aprovação e próximos passos.</span></div></div>
+<div class="time-row"><div class="time-label">Semanal</div><div class="time-card"><strong>Atualização contínua</strong><span>Enquanto estiver em prefeitura, o sistema envia um resumo semanal.</span></div></div>
+</div>
+</div>
+<div class="card">
+<h3>Benefícios</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Cliente sempre informado.</span></li>
+<li><span class="dot"></span><span>Reduz ansiedade e cobrança.</span></li>
+<li><span class="dot"></span><span>Melhora a experiência do projeto.</span></li>
+<li><span class="dot"></span><span>O arquiteto pode personalizar quando quiser.</span></li>
+</ul>
+<div style="height:16px"></div>
+<div class="note">Mensagens são automáticas por padrão, mas continuam abertas para ajustes manuais quando necessário.</div>
+</div>
+</div>
+</section>
+<section aria-labelledby="tab-arq-i3" class="panel" hidden="" id="panel-arq-i3" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>📊 OPP-I3 · Dashboard Unificado para Fernanda/Vitória</h2>
+<div class="panel-sub">Uma visão única dos projetos, arquitetos, clientes e alertas para gestão estratégica do escritório.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Mockup do dashboard</h3>
+<div class="dashboard-shell">
+<div class="mini-grid">
+<div class="kpi-card">
+<div class="kpi-top"><span>Projetos ativos</span><span>Total</span></div>
+<div class="kpi-value">64</div>
+<div class="spark"><span style="height:34%"></span><span style="height:46%"></span><span style="height:58%"></span><span style="height:72%"></span><span style="height:68%"></span><span style="height:86%"></span></div>
+</div>
+<div class="kpi-card">
+<div class="kpi-top"><span>No prazo</span><span>Status</span></div>
+<div class="kpi-value">81%</div>
+<div class="spark"><span style="height:24%"></span><span style="height:32%"></span><span style="height:46%"></span><span style="height:54%"></span><span style="height:66%"></span><span style="height:74%"></span></div>
+</div>
+<div class="kpi-card">
+<div class="kpi-top"><span>Receita prevista</span><span>90 dias</span></div>
+<div class="kpi-value">R$ 480k</div>
+<div class="spark"><span style="height:28%"></span><span style="height:42%"></span><span style="height:50%"></span><span style="height:62%"></span><span style="height:78%"></span><span style="height:90%"></span></div>
+</div>
+<div class="kpi-card">
+<div class="kpi-top"><span>Alertas</span><span>Críticos</span></div>
+<div class="kpi-value">9</div>
+<div class="spark"><span style="height:18%"></span><span style="height:28%"></span><span style="height:24%"></span><span style="height:40%"></span><span style="height:56%"></span><span style="height:62%"></span></div>
+</div>
+</div>
+<div class="funnel-card">
+<div class="kpi-top"><span>Projetos por etapa</span><span>Funil</span></div>
+<div class="donut-wrap"><div class="donut"><div class="donut-label">100%<small>projetos</small></div></div></div>
+<div class="legend">
+<div class="legend-item"><div class="legend-left"><span class="swatch" style="background:#b2734f"></span><span>Em andamento</span></div><span>37%</span></div>
+<div class="legend-item"><div class="legend-left"><span class="swatch" style="background:#c79270"></span><span>Prefeitura</span></div><span>24%</span></div>
+<div class="legend-item"><div class="legend-left"><span class="swatch" style="background:#dbccbd"></span><span>Executivo</span></div><span>21%</span></div>
+<div class="legend-item"><div class="legend-left"><span class="swatch" style="background:#efe4da"></span><span>Entrega</span></div><span>18%</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Visualizações</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Total de projetos ativos, atrasados e no prazo.</span></li>
+<li><span class="dot"></span><span>Projetos por arquiteto, qualidade e satisfação.</span></li>
+<li><span class="dot"></span><span>Status por cliente, pagamentos e NPS.</span></li>
+<li><span class="dot"></span><span>Alertas de atualização, atraso, contato e upsell.</span></li>
+</ul>
+<div style="height:16px"></div>
+<h3>Benefícios</h3>
+<div class="pill-row">
+<div class="pill">Gestão estratégica</div>
+<div class="pill">Gargalos visíveis</div>
+<div class="pill">Decisão orientada por dados</div>
+<div class="pill">Visão total do escritório</div>
+</div>
+</div>
+</div>
+</section>
+<section aria-labelledby="tab-arq-i4" class="panel" hidden="" id="panel-arq-i4" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>📝 OPP-I4 · Histórico Unificado do Projeto</h2>
+<div class="panel-sub">Uma timeline completa do projeto concentra etapas, pagamentos, documentos, satisfação e mudanças de escopo.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Registros automáticos</h3>
+<div class="timeline">
+<div class="time-row"><div class="time-label">Datas</div><div class="time-card"><strong>Etapas</strong><span>Registro cronológico de todas as entregas e marcos do projeto.</span></div></div>
+<div class="time-row"><div class="time-label">Conversas</div><div class="time-card"><strong>Resumos por IA</strong><span>Principais interações relevantes ficam condensadas na timeline.</span></div></div>
+<div class="time-row"><div class="time-label">Financeiro</div><div class="time-card"><strong>Pagamentos</strong><span>Parcelas, atrasos e histórico financeiro ficam centralizados.</span></div></div>
+<div class="time-row"><div class="time-label">Documentos</div><div class="time-card"><strong>Entregáveis</strong><span>Arquivos, aprovações e materiais entregues ficam no mesmo lugar.</span></div></div>
+<div class="time-row"><div class="time-label">Contexto</div><div class="time-card"><strong>Eventos especiais</strong><span>Inclui satisfação, toques da Sol, problemas resolvidos e mudanças de escopo.</span></div></div>
+</div>
+</div>
+<div class="card">
+<h3>Benefícios</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Contexto completo em segundos.</span></li>
+<li><span class="dot"></span><span>Útil para projetos longos de 1 ano ou mais.</span></li>
+<li><span class="dot"></span><span>Novo arquiteto pode assumir com rapidez.</span></li>
+<li><span class="dot"></span><span>Base pronta para estudos de caso.</span></li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+
+<section class="section-card agent-section" data-agent="fer" id="section-04">
+<div class="section-id">Seção 04 · Agente Assistente da Fer</div>
+<div class="agent-head">
+<h2>Agente Assistente da Fer</h2>
+<p>Camada de inteligência operacional para consolidar a rotina do dia, identificar gargalos e responder perguntas rápidas da gestão via WhatsApp.</p>
+</div>
+<div class="tabs" role="tablist" aria-label="Funções do agente assistente da Fer">
+<button aria-controls="panel-fer-f1" aria-selected="true" class="tab-btn" data-panel="panel-fer-f1" id="tab-fer-f1" role="tab" tabindex="0">
+<div class="tab-kicker">OPP-F1</div>
+<div class="tab-title">Relatório diário</div>
+<div class="tab-desc">Resumo executivo-operacional enviado para a Fer.</div>
+</button>
+<button aria-controls="panel-fer-f3" aria-selected="false" class="tab-btn" data-panel="panel-fer-f3" id="tab-fer-f3" role="tab" tabindex="-1">
+<div class="tab-kicker">OPP-F2</div>
+<div class="tab-title">Assistente via WhatsApp</div>
+<div class="tab-desc">Consultas operacionais em linguagem natural.</div>
+</button>
+</div>
+
+<section aria-labelledby="tab-fer-f1" class="panel active" id="panel-fer-f1" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>🤖 OPP-F1 · IA para Relatório Operacional Diário da Fer</h2>
+<div class="panel-sub">O agente lê o CRM e os inputs dos outros agentes, consolida o que aconteceu no dia e envia um resumo acionável para a Fer via WhatsApp.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Fluxo</h3>
+<div class="stack">
+<div class="step">
+<div class="step-label">Leitura</div>
+<div class="step-title">Agente consulta CRM e bases operacionais</div>
+<div class="step-copy">Coleta movimentações, travas, pendências e conversas sem retorno.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Consolidação</div>
+<div class="step-title">Resumo diário é estruturado</div>
+<div class="step-copy">Agrupa novos leads, avanços, regressões, casos travados e próximas ações.</div>
+</div>
+<div class="connector">↓</div>
+<div class="step">
+<div class="step-label">Entrega</div>
+<div class="step-title">Fer recebe relatório no WhatsApp</div>
+<div class="step-copy">A informação chega pronta para leitura rápida e priorização do dia.</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Dados consolidados</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Novos leads e clientes que entraram.</span></li>
+<li><span class="dot"></span><span>Leads que avançaram ou regrediram de etapa.</span></li>
+<li><span class="dot"></span><span>Clientes travados por falta de resposta, documento, proposta, aprovação ou ação interna.</span></li>
+<li><span class="dot"></span><span>Conversas sem retorno do time ou do cliente.</span></li>
+<li><span class="dot"></span><span>Pendências críticas e próximas ações por prioridade.</span></li>
+</ul>
+<div style="height:16px"></div>
+<h3>Exemplo de saída</h3>
+<div class="note">Leads novos hoje: 8 · Em andamento: 14 · Travados: 5 · Sem resposta do time: 3 · Sem resposta do cliente: 6 · Prioridade máxima: Cliente X aguardando retorno há 2 dias após proposta.</div>
+</div>
+</div>
+</section>
+
+
+<section aria-labelledby="tab-fer-f3" class="panel" hidden="" id="panel-fer-f3" role="tabpanel">
+<div class="panel-head">
+<div>
+<h2>💬 OPP-F2 · Assistente Operacional via WhatsApp para Perguntas da Fer</h2>
+<div class="panel-sub">Além do relatório diário, a Fer pode consultar o agente em linguagem natural e receber respostas operacionais em tempo real.</div>
+</div>
+</div>
+<div class="panel-grid">
+<div class="card">
+<h3>Perguntas que o agente responde</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Qual cliente tá travado?</span></li>
+<li><span class="dot"></span><span>Tem alguém sem resposta?</span></li>
+<li><span class="dot"></span><span>Quais são as prioridades de hoje?</span></li>
+<li><span class="dot"></span><span>Quem entrou hoje e ainda não foi atendido?</span></li>
+<li><span class="dot"></span><span>Quais clientes estão aguardando proposta?</span></li>
+<li><span class="dot"></span><span>Quantos casos críticos temos agora?</span></li>
+</ul>
+</div>
+<div class="card">
+<h3>Formato ideal da resposta</h3>
+<ul class="list">
+<li><span class="dot"></span><span>Resposta objetiva.</span></li>
+<li><span class="dot"></span><span>Lista dos nomes mais críticos.</span></li>
+<li><span class="dot"></span><span>Motivo do alerta.</span></li>
+<li><span class="dot"></span><span>Tempo parado.</span></li>
+<li><span class="dot"></span><span>Próxima ação sugerida.</span></li>
+<li><span class="dot"></span><span>Link direto para CRM ou ticket, quando possível.</span></li>
+</ul>
+<div style="height:16px"></div>
+<h3>Benefícios</h3>
+<div class="pill-row">
+<div class="pill">Sem abrir sistema</div>
+<div class="pill">Consulta em linguagem natural</div>
+<div class="pill">Decisão mais rápida</div>
+<div class="pill">Menos tempo de gestão</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+</div>
+<script>
+    document.querySelectorAll('[role="tablist"]').forEach(tablist => {
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      const container = tablist.parentElement;
+      const panels = tabs
+        .map(tab => document.getElementById(tab.dataset.panel))
+        .filter(Boolean);
+
+      function activateTab(tab) {
+        tabs.forEach(btn => {
+          const selected = btn === tab;
+          btn.setAttribute('aria-selected', String(selected));
+          btn.setAttribute('tabindex', selected ? '0' : '-1');
+        });
+
+        panels.forEach(panel => {
+          const active = panel.id === tab.dataset.panel;
+          panel.classList.toggle('active', active);
+          panel.hidden = !active;
+        });
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab));
+        tab.addEventListener('keydown', event => {
+          const keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
+          if (!keys.includes(event.key)) return;
+          event.preventDefault();
+
+          let next = index;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length;
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
+          if (event.key === 'Home') next = 0;
+          if (event.key === 'End') next = tabs.length - 1;
+
+          tabs[next].focus();
+          activateTab(tabs[next]);
+        });
+      });
+    });
+  
+
+    const jumpLinks = Array.from(document.querySelectorAll('.jump-link'));
+    const observedSections = ['section-01','section-02','section-03','section-04']
+      .map(id => document.getElementById(id))
+      .filter(Boolean);
+
+    const sectionObserver = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      jumpLinks.forEach(link => {
+        link.classList.toggle('is-active', link.getAttribute('href') === `#${visible.target.id}`);
+      });
+    }, { threshold: [0.2, 0.45, 0.7] });
+
+    observedSections.forEach(section => sectionObserver.observe(section));
+
+    const numberObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        if (el.dataset.animated === 'true') return;
+        const raw = el.textContent.trim();
+        const digits = raw.replace(/[^\d]/g, '');
+        if (!digits) return;
+        const target = parseInt(digits, 10);
+        const prefix = raw.startsWith('R$') ? 'R$ ' : '';
+        const suffix = raw.includes('%') ? '%' : raw.includes(' d') ? ' d' : raw.toLowerCase().includes('k') ? 'k' : '';
+        const hasComma = raw.includes(',');
+        const duration = 800;
+        const start = performance.now();
+        el.dataset.animated = 'true';
+
+        const step = now => {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          let value = Math.round(target * eased);
+          let formatted = String(value);
+          if (suffix === 'k' && target >= 100) {
+            formatted = String(Math.round(value));
+          }
+          if (hasComma && raw.includes('5,4')) {
+            formatted = progress === 1 ? '5,4' : (Math.max(0, 5.4 * eased)).toFixed(1).replace('.', ',');
+          }
+          el.textContent = `${prefix}${formatted}${suffix}`.trim();
+          if (progress < 1) requestAnimationFrame(step);
+          else el.textContent = raw;
+        };
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.45 });
+
+    document.querySelectorAll('.kpi-value').forEach(el => numberObserver.observe(el));
+</script>
+</body>
+</html>
